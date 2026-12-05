@@ -1,3 +1,4 @@
+import type { PluginFiles } from '@auto-mas/plugin-sdk/server/files'
 import type { AdapterSpec } from '@auto-mas/plugin-sdk/server/adapters'
 import { planRun, type MaaRunInput } from '../../shared/maa/project.ts'
 import type { Input } from '@auto-mas/plugin-sdk/server/ui'
@@ -43,11 +44,13 @@ export function mssInput(project: MaaProject, input: MaaRunInput, account: Input
   return decorated
 }
 
-export const mss: AdapterSpec = {
-  id: 'mss', title: '星塔旅人 · MaaStellaSora', group: '游戏专项', supports: windowsOnly,
-  description: '接管已打开的 Windows 游戏窗口。选中的活动任务排在悬赏试炼之前，爬塔排在队尾。',
-  ...maaFlavorRuntime('mss', mssInput, [
-    { key: 'tribulationStage', label: '悬赏试炼关卡覆盖（可选）', kind: 'select',
-      source: 'mss.account.tribulation-stages', sourceBy: 'scriptId', sourceInputs: ['controller', 'resource'] },
-  ]),
+export function createMss(files: PluginFiles): AdapterSpec {
+  return {
+    id: 'mss', title: '星塔旅人 · MaaStellaSora', group: '游戏专项', supports: windowsOnly,
+    description: '接管已打开的 Windows 游戏窗口。选中的活动任务排在悬赏试炼之前，爬塔排在队尾。',
+    ...maaFlavorRuntime(files, 'mss', mssInput, [
+      { key: 'tribulationStage', label: '悬赏试炼关卡覆盖（可选）', kind: 'select',
+        source: 'mss.account.tribulation-stages', sourceBy: 'scriptId', sourceInputs: ['controller', 'resource'] },
+    ]),
+  }
 }

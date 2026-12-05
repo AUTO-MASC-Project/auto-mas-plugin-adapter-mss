@@ -1,9 +1,7 @@
 import { isAbsolute } from 'node:path'
 import { stat } from 'node:fs/promises'
-import { optionalText, textList, type AdapterSpec } from '@auto-mas/plugin-sdk/server/adapters'
+import { optionalText, textList } from '@auto-mas/plugin-sdk/server/adapters'
 export { adapterFeature, optionalText, textList, type AdapterSpec } from '@auto-mas/plugin-sdk/server/adapters'
-import { applyMaaAccountSettings, maaAccountFields } from './maa/account-settings.ts'
-import type { Adapter } from '@auto-mas/plugin-sdk/server/execution'
 import type { Field, Input } from '@auto-mas/plugin-sdk/server/ui'
 import type { MaaRunInput } from './maa/project.ts'
 
@@ -73,21 +71,3 @@ export function maaRunInput(config: Input, plannedTasks?: unknown): MaaRunInput 
     windowHandle: config.windowHandle as number, options: config.projectOptions as MaaRunInput['options'],
   }
 }
-
-const runMaaProject: Adapter = async (script, config) => {
-  const { runMaaSelected } = await import('./maa/native-runtime.ts')
-  const input = applyMaaAccountSettings(maaRunInput(script), script.accountConfig as Input ?? {})
-  await runMaaSelected(input, config)
-}
-
-export const runtimeAdapters: AdapterSpec[] = [{
-  id: 'maafw', title: 'MaaFramework', description: '通过官方 Node SDK 运行 ProjectInterface V2 项目。', group: '通用',
-  scriptFields: maaFields, accountFields: maaAccountFields('maafw'), usesPlan: true, prepare: prepareMaa, run: runMaaProject,
-  hostedScriptFields: ['projectPath', 'controller', 'resource', 'preset'],
-  async validateAccount(script, account) {
-    if (!Object.keys(account).length) return
-    const input = applyMaaAccountSettings(maaRunInput(script), account)
-    const { loadProject, planRun } = await import('./maa/project.ts')
-    planRun(await loadProject(input.projectPath), input)
-  },
-}]

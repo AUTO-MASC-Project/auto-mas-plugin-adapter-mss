@@ -1,3 +1,4 @@
+import type { PluginFiles } from '@auto-mas/plugin-sdk/server/files'
 import { maaFieldsFor, maaRunInput, prepareMaa, type AdapterSpec } from '../adapters.ts'
 import type { Script } from '@auto-mas/plugin-sdk/server/execution'
 import { applyMaaAccountSettings, maaAccountFields } from '../maa/account-settings.ts'
@@ -17,7 +18,7 @@ export function taskForEntry(project: MaaProject, selection: Selection, entry: s
   return project.tasks.find(task => task.entry === entry && matchesSelection(task, selection))
 }
 
-export function maaFlavorRuntime(id: string, decorate: Decorate, accountFields: Field[]): Pick<AdapterSpec,
+export function maaFlavorRuntime(files: PluginFiles, id: string, decorate: Decorate, accountFields: Field[]): Pick<AdapterSpec,
   'usesPlan' | 'scriptFields' | 'accountFields' | 'prepare' | 'validateAccount' | 'run'> {
   async function accountRun(script: Script, account: Input) {
     const defaults = maaRunInput({ ...script, ...script.adapterConfig as Input | undefined }, script.tasks)
@@ -44,7 +45,7 @@ export function maaFlavorRuntime(id: string, decorate: Decorate, accountFields: 
     run: async (script, options) => {
       options.signal.throwIfAborted()
       const input = await accountRun(script, script.accountConfig as Input ?? {})
-      await runMaaSelected(input, options)
+      await runMaaSelected(input, options, files)
     },
   }
 }
