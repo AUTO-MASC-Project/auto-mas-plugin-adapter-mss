@@ -4,6 +4,7 @@ import type { Script } from '@auto-mas/plugin-sdk/server/execution'
 import { applyMaaAccountSettings, maaAccountFields } from '../maa/account-settings.ts'
 import { runMaaSelected } from '../maa/native-runtime.ts'
 import { loadProject, planRun, type MaaRunInput } from '../maa/project.ts'
+import { activeMaaTaskQueue } from '../maa/task-queue.ts'
 import type { Field, Input } from '@auto-mas/plugin-sdk/server/ui'
 
 export type MaaProject = Awaited<ReturnType<typeof loadProject>>
@@ -20,11 +21,12 @@ export function taskForEntry(project: MaaProject, selection: Selection, entry: s
 
 export function maaFlavorRuntime(files: PluginFiles, id: string, decorate: Decorate, accountFields: Field[]): Pick<AdapterSpec,
   'usesPlan' | 'scriptFields' | 'accountFields' | 'prepare' | 'validateAccount' | 'run'> {
-  async function accountRun(script: Script, account: Input) {
+  async function accountRun(script: Script, account: Input, runtime = false) {
     const defaults = maaRunInput({ ...script, ...script.adapterConfig as Input | undefined }, script.tasks)
     const input = applyMaaAccountSettings(defaults, account)
     const project = await loadProject(input.projectPath)
-    return decorate(project, { ...input, projectPath: project.path }, account, Boolean(script.gameId))
+    const effective = runtime ? activeMaaTaskQueue(input) : input
+    return decorate(project, { ...effective, projectPath: project.path }, account, Boolean(script.gameId))
   }
 
   return {
@@ -44,7 +46,7 @@ export function maaFlavorRuntime(files: PluginFiles, id: string, decorate: Decor
     },
     run: async (script, options) => {
       options.signal.throwIfAborted()
-      const input = await accountRun(script, script.accountConfig as Input ?? {})
+      const input = await accountRun(script, script.accountConfig as Input ?? {}, true)
       await runMaaSelected(input, options, files)
     },
   }

@@ -38,8 +38,12 @@ export function mssInput(project: MaaProject, input: MaaRunInput, account: Input
     ordered.push(...trailing.filter(task => task.entry === activity), ...trailing.filter(task => task.entry !== activity))
   }
   ordered.push(...tasks.filter(task => task.entry === tower))
+  const taskQueue = input.taskQueue && ordered.map(task => {
+    const item = task.instance ?? { name: task.name }
+    return stage && task.entry === bounty ? { ...item, options: { ...item.options, [stageOption]: stage } } : item
+  })
   const decorated = { ...input, controller: selection.controller.name, resource: selection.resource.name,
-    options, tasks: ordered.map(task => task.name) }
+    options, tasks: ordered.map(task => task.name), taskQueue }
   planRun(project, decorated)
   return decorated
 }
