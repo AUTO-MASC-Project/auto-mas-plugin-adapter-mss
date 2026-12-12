@@ -2,7 +2,7 @@ import type { PluginFiles } from '@auto-mas/plugin-sdk/server/files'
 import type { AdapterSpec } from '@auto-mas/plugin-sdk/server/adapters'
 import { planRun, type MaaRunInput } from '../../shared/maa/project.ts'
 import type { Input } from '@auto-mas/plugin-sdk/server/ui'
-import { maaFlavorRuntime, matchesSelection, taskForEntry, type MaaProject } from '../../shared/game-plugins/maafw-flavor.ts'
+import { maaFlavorAccountSections, maaFlavorRuntime, matchesSelection, taskForEntry, type MaaProject } from '../../shared/game-plugins/maafw-flavor.ts'
 import { optionalText, windowsOnly } from '../../shared/game-plugins/native.ts'
 
 const bounty = '战斗_入口'
@@ -99,19 +99,22 @@ export function mssInput(project: MaaProject, input: MaaRunInput, account: Input
   return decorated
 }
 
+const tribulationSection = '悬赏试炼'
+
 export function createMss(files: PluginFiles): AdapterSpec {
   return {
     id: 'mss', title: '星塔旅人 · MaaStellaSora', group: '游戏专项', supports: windowsOnly,
     description: '接管已打开的 Windows 游戏窗口。选中的活动任务排在悬赏试炼之前，爬塔排在队尾。',
     ...maaFlavorRuntime(files, 'mss', mssInput, [
       { key: 'tribulationStage', label: '悬赏试炼关卡覆盖（可选）', kind: 'select',
-        source: 'mss.account.tribulation-stages', sourceBy: 'scriptId', sourceInputs: ['controller', 'resource'],
-        hint: '选择了下方计划模式后，当天计划槽位里的关卡优先于此项。' },
-      { key: 'planMode', label: '悬赏试炼计划模式', kind: 'select', default: 'Fixed', options: [
+        source: 'mss.account.tribulation-stages', sourceBy: 'scriptId', sourceInputs: ['controller', 'resource'], section: tribulationSection,
+        hint: '使用计划模式时，当天槽位里的关卡优先于此项。' },
+      { key: 'planMode', label: '悬赏试炼计划模式', kind: 'select', default: 'Fixed', section: tribulationSection, options: [
         { label: '固定（使用上面的关卡）', value: 'Fixed' }, { label: '每天相同（ALL）', value: 'ALL' },
         { label: '按星期（Monday 至 Sunday）', value: 'Weekly' }, { label: '多天轮换（Day1 起）', value: 'Rotate' }] },
-      { key: 'rotateDays', label: '轮换天数', kind: 'number', default: 7, visibleWhen: { key: 'planMode', equals: 'Rotate' }, hint: '1 到 31。' },
-      { key: 'planSlots', label: '悬赏试炼计划槽位', kind: 'textarea', hint: '每行一个槽位：槽位=关卡|难度|次数|是否跳过难度|是否消耗全部干劲，例如 Monday=第一关|3|2|否|否。槽位为 ALL、Monday 至 Sunday 或 Day1 至 Day31。以北京时间 4 点为一天的开始。' },
+      { key: 'rotateDays', label: '轮换天数', kind: 'number', default: 7, visibleWhen: { key: 'planMode', equals: 'Rotate' }, section: tribulationSection, hint: '1 到 31。' },
+      { key: 'planSlots', label: '悬赏试炼计划槽位', kind: 'textarea', section: tribulationSection, hint: '每行“槽位=关卡|难度|次数|是否跳过难度|是否消耗全部干劲”，如 Monday=第一关|3|2|否|否。槽位为 ALL、Monday 至 Sunday 或 Day1 至 Day31，北京时间 4 点换日。' },
     ]),
+    accountSections: [...maaFlavorAccountSections, { title: tribulationSection, description: '本账号的悬赏试炼关卡和按日计划。' }],
   }
 }
