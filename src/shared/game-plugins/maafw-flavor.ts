@@ -35,7 +35,7 @@ const scriptLayout: Record<string, string> = {
   adbScreencapMethods: controlSection, adbInputMethods: controlSection, win32ScreencapMethod: controlSection, win32MouseMethod: controlSection, win32KeyboardMethod: controlSection,
   agentPython: environmentSection, agentNodeRoot: environmentSection, nativePython: environmentSection, nativeLibraries: environmentSection,
   autoUpdate: updateSection, updateSource: updateSection, updateChannel: updateSection, updatePackageMode: updateSection,
-  mirrorCdk: updateSection, clearMirrorCdk: updateSection, updateProxy: updateSection,
+  mirrorCdk: updateSection, updateProxy: updateSection,
 }
 export const maaFlavorScriptSections: FormSection[] = [
   { title: projectSection, description: '要运行的 ProjectInterface 项目、预设和任务。' },
@@ -82,8 +82,8 @@ export function maaFlavorRuntime(files: PluginFiles, id: string, decorate: Decor
       ...(field.key === 'tasks' ? { hint: '留空时使用项目预设或默认任务。账号可以通过任务计划覆盖此列表。' } : {}),
     })),
     scriptSections: maaFlavorScriptSections,
-    prepare: async (values, previous) => {
-      const config = await prepareMaa(values, files, previous)
+    prepare: async values => {
+      const config = await prepareMaa(values, files)
       const project = await loadProject(config.projectPath)
       decorate(project, maaRunInput(config), {})
       return { ...config, installRoot: project.directory }
@@ -93,7 +93,7 @@ export function maaFlavorRuntime(files: PluginFiles, id: string, decorate: Decor
     },
     run: async (script, options) => {
       options.signal.throwIfAborted()
-      await updateBeforeRun(files, { ...script, ...script.adapterConfig as Input | undefined }, options.log, options.signal)
+      await updateBeforeRun({ ...script, ...script.adapterConfig as Input | undefined }, options)
       const input = await accountRun(script, script.accountConfig as Input ?? {}, true)
       await runMaaSelected(input, options, files, maaRunScope(script, { ...script, ...script.adapterConfig as Input | undefined }))
     },

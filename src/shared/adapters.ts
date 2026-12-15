@@ -37,14 +37,14 @@ export function maaFieldsFor(adapter: string) {
     : field.source ? { ...field, source: field.source.replace(/^maafw\./u, `${adapter}.`) } : field)
 }
 
-export async function prepareMaa(input: Input, files?: PluginFiles, previous?: Input) {
+export async function prepareMaa(input: Input, files?: PluginFiles) {
   const projectPath = optionalText(input.projectPath)
   const controller = optionalText(input.controller) || undefined
   const resource = optionalText(input.resource) || undefined
   const preset = optionalText(input.preset) || undefined
   const tasks = textList(input.tasks)
   let taskQueue = readMaaTaskQueue(input.taskQueue)
-  const policy = { ...savedMaaPolicy(input), ...await prepareMaaUpdate(files, input, previous) }
+  const policy = { ...savedMaaPolicy(input), ...prepareMaaUpdate(input) }
   const raw = input.projectOptions
   const agentPython = optionalText(input.agentPython) || undefined
   const agentNodeRoot = optionalText(input.agentNodeRoot) || undefined
