@@ -22,7 +22,7 @@ export const maaFields: Field[] = [
   maaTaskQueueField('maafw'),
   { key: 'address', label: 'ADB 设备地址' },
   { key: 'adbPath', label: 'ADB 可执行文件', kind: 'hostpath' },
-  { key: 'windowHandle', label: 'Win32 窗口句柄', kind: 'number' },
+  { key: 'windowHandle', label: 'Win32 窗口句柄', kind: 'number', min: 1, max: Number.MAX_SAFE_INTEGER, step: 1 },
   { key: 'agentPython', label: 'Agent Python（可选）', kind: 'hostpath', hint: '使用默认 Python，或在 MaaFramework 项目管理中准备独立运行环境后选择其解释器。' },
   { key: 'agentNodeRoot', label: 'Node Agent 环境（可选）', kind: 'hostpath', directory: true, hint: '选择项目管理返回的环境目录。更新项目代码或 npm 锁文件后，请重新准备环境。' },
   { key: 'nativePython', label: '原生运行器 Python（可选）', kind: 'hostpath', hint: '选择装有与项目库同版本 maafw 绑定的 Python。两项留空时使用随包 Node SDK。' },

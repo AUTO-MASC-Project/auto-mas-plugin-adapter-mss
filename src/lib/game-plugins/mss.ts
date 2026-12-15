@@ -105,6 +105,7 @@ export function createMss(files: PluginFiles): AdapterSpec {
   return {
     id: 'mss', title: '星塔旅人 · MaaStellaSora', group: '游戏专项', supports: windowsOnly,
     isolation: { mode: 'copy' },
+    links: [{ label: '预览项目', href: '/plugins?plugin=maafw-projects' }],
     description: '接管已打开的 Windows 游戏窗口。选中的活动任务排在悬赏试炼之前，爬塔排在队尾。',
     ...maaFlavorRuntime(files, 'mss', mssInput, [
       { key: 'tribulationStage', label: '悬赏试炼关卡覆盖（可选）', kind: 'select',
@@ -113,9 +114,14 @@ export function createMss(files: PluginFiles): AdapterSpec {
       { key: 'planMode', label: '悬赏试炼计划模式', kind: 'select', default: 'Fixed', section: tribulationSection, options: [
         { label: '固定（使用上面的关卡）', value: 'Fixed' }, { label: '每天相同（ALL）', value: 'ALL' },
         { label: '按星期（Monday 至 Sunday）', value: 'Weekly' }, { label: '多天轮换（Day1 起）', value: 'Rotate' }] },
-      { key: 'rotateDays', label: '轮换天数', kind: 'number', default: 7, visibleWhen: { key: 'planMode', equals: 'Rotate' }, section: tribulationSection, hint: '1 到 31。' },
+      { key: 'rotateDays', label: '轮换天数', kind: 'number', default: 7, min: 1, max: 31, step: 1, visibleWhen: { key: 'planMode', equals: 'Rotate' }, section: tribulationSection, hint: '1 到 31。' },
       { key: 'planSlots', label: '悬赏试炼计划槽位', kind: 'textarea', section: tribulationSection, hint: '每行“槽位=关卡|难度|次数|是否跳过难度|是否消耗全部干劲”，如 Monday=第一关|3|2|否|否。槽位为 ALL、Monday 至 Sunday 或 Day1 至 Day31，北京时间 4 点换日。' },
     ]),
     accountSections: [...maaFlavorAccountSections, { title: tribulationSection, description: '本账号的悬赏试炼关卡和按日计划。' }],
+    exceptions: [{
+      kind: 'ui.editor', summary: '任务实例队列由插件自带的编辑器编辑',
+      reason: '同一任务可以重复添加，每一项各有运行星期和 ProjectInterface 选项，宿主的声明式字段表达不了这种嵌套列表。',
+      scope: ['taskQueue'],
+    }],
   }
 }
