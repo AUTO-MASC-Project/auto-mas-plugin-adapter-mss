@@ -6,6 +6,7 @@ import type { Script } from '@auto-mas/plugin-sdk/server/execution'
 import { applyMaaAccountSettings, maaAccountFields } from '../maa/account-settings.ts'
 import { runMaaSelected } from '../maa/native-runtime.ts'
 import { loadProject, planRun, type MaaRunInput } from '../maa/project.ts'
+import type { RunTarget } from '@auto-mas/plugin-sdk/server/run-lifecycle'
 import { activeMaaTaskQueue } from '../maa/task-queue.ts'
 import type { Field, FormSection, Input } from '@auto-mas/plugin-sdk/server/ui'
 
@@ -30,7 +31,6 @@ const overrideSection = '控制器与选项覆盖'
 const scriptLayout: Record<string, string> = {
   projectPath: projectSection, controller: projectSection, resource: projectSection, preset: projectSection, tasks: projectSection,
   taskQueue: projectSection, projectOptions: projectSection,
-  address: '关联设备', adbPath: '关联设备', windowHandle: '关联设备',
   taskTimeLimit: policySection, taskTimeLimits: policySection, dailyOnceTasks: policySection, weeklyOnceTasks: policySection, monthlyOnceTasks: policySection,
   adbScreencapMethods: controlSection, adbInputMethods: controlSection, win32ScreencapMethod: controlSection, win32MouseMethod: controlSection, win32KeyboardMethod: controlSection,
   agentPython: environmentSection, agentNodeRoot: environmentSection, nativePython: environmentSection, nativeLibraries: environmentSection,
@@ -47,21 +47,27 @@ export const maaFlavorScriptSections: FormSection[] = [
 /** Account fields without a section stay in the host's「专项配置」card next to the task plan, so they come first. */
 const accountLayout: Record<string, string> = {
   controller: overrideSection, resource: overrideSection, projectOptions: overrideSection,
-  address: '运行设备', windowHandle: '运行设备',
 }
 export const maaFlavorAccountSections: FormSection[] = [
   { title: overrideSection, description: '只在本账号需要不同控制器、资源或项目选项时填写。', collapsed: true },
 ]
-const accountOrder = [undefined, '登录凭证', '运行设备', overrideSection]
+const accountOrder = [undefined, '登录凭证', overrideSection]
 function placeAccountFields(fields: Field[]) {
   const placed = fields.map(field => field.section || !accountLayout[field.key] ? field : { ...field, section: accountLayout[field.key] })
   const rank = (field: Field) => { const index = accountOrder.indexOf(field.section); return index < 0 ? 1 : index }
   return placed.map((field, index) => ({ field, index })).sort((a, b) => rank(a.field) - rank(b.field) || a.index - b.index).map(item => item.field)
 }
 
+/** The device or window the host prepared for this run, see docs/contracts/targets.md §2.5. */
+function targetInput(target: RunTarget | undefined): Pick<MaaRunInput, 'adbPath' | 'address' | 'adbServerPort' | 'windowHandle'> {
+  if (target?.kind === 'emulator') return { adbPath: target.adb.adbPath, address: target.adb.serial, adbServerPort: target.adb.serverPort }
+  if (target?.kind === 'pc' || target?.kind === 'cloud') return { windowHandle: target.process?.windowHandle }
+  return {}
+}
+
 export function maaFlavorRuntime(files: PluginFiles, id: string, decorate: Decorate, accountFields: Field[],
   legacyAccount?: (data: Input) => Input): Pick<AdapterSpec,
-  'usesPlan' | 'scriptFields' | 'scriptSections' | 'accountFields' | 'accountSections' | 'prepare' | 'prepareAccount' | 'validateAccount' | 'run' | 'runDefaults' | 'parseTaskLog' | 'observeLog' | 'fromLegacy'> {
+  'usesPlan' | 'scriptFields' | 'scriptSections' | 'accountFields' | 'accountSections' | 'prepare' | 'prepareAccount' | 'validateAccount' | 'run' | 'runDefaults' | 'parseTaskLog' | 'observeLog' | 'fromLegacy' | 'targets'> {
   async function accountRun(script: Script, account: Input, runtime = false) {
     const defaults = maaRunInput({ ...script, ...script.adapterConfig as Input | undefined }, script.tasks)
     const input = applyMaaAccountSettings(defaults, account)
@@ -72,6 +78,8 @@ export function maaFlavorRuntime(files: PluginFiles, id: string, decorate: Decor
 
   return {
     ...maaRunHooks, observeLog: () => maaObserver(),
+    // MSS only drives a Win32 window (mssInput rejects other controllers), so a launched game always shows its window first.
+    targets: { supports: [{ kind: 'emulator' }, { kind: 'pc' }, { kind: 'other' }], window: () => true },
     fromLegacy: (legacy, scope) => ({ ...maaFromLegacy(legacy, scope), ...scope === 'account' && legacyAccount?.(legacy.config) }),
     prepareAccount: (script, input) => sealMaaAccount(files, script, input),
     usesPlan: true,
@@ -94,7 +102,7 @@ export function maaFlavorRuntime(files: PluginFiles, id: string, decorate: Decor
     run: async (script, options) => {
       options.signal.throwIfAborted()
       await updateBeforeRun({ ...script, ...script.adapterConfig as Input | undefined }, options)
-      const input = await accountRun(script, script.accountConfig as Input ?? {}, true)
+      const input = { ...await accountRun(script, script.accountConfig as Input ?? {}, true), ...targetInput(options.target) }
       await runMaaSelected(input, options, files, maaRunScope(script, { ...script, ...script.adapterConfig as Input | undefined }))
     },
   }

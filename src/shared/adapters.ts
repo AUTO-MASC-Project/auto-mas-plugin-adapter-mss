@@ -20,9 +20,6 @@ export const maaFields: Field[] = [
   { key: 'preset', label: '项目预设', kind: 'select', source: 'maafw.presets', sourceBy: 'projectPath', sourceInputs: ['controller', 'resource'], hint: '使用上游预设的任务顺序和任务选项。下方可自选任务队列。' },
   { key: 'tasks', label: '任务队列', kind: 'multiselect', source: 'maafw.tasks', sourceBy: 'projectPath', sourceInputs: ['controller', 'resource'], hint: '留空时执行所选预设的任务，或项目默认勾选的任务。' },
   maaTaskQueueField('maafw'),
-  { key: 'address', label: 'ADB 设备地址' },
-  { key: 'adbPath', label: 'ADB 可执行文件', kind: 'hostpath' },
-  { key: 'windowHandle', label: 'Win32 窗口句柄', kind: 'number', min: 1, max: Number.MAX_SAFE_INTEGER, step: 1 },
   { key: 'agentPython', label: 'Agent Python（可选）', kind: 'hostpath', hint: '使用默认 Python，或在 MaaFramework 项目管理中准备独立运行环境后选择其解释器。' },
   { key: 'agentNodeRoot', label: 'Node Agent 环境（可选）', kind: 'hostpath', directory: true, hint: '选择项目管理返回的环境目录。更新项目代码或 npm 锁文件后，请重新准备环境。' },
   { key: 'nativePython', label: '原生运行器 Python（可选）', kind: 'hostpath', hint: '选择装有与项目库同版本 maafw 绑定的 Python。两项留空时使用随包 Node SDK。' },
@@ -67,8 +64,7 @@ export async function prepareMaa(input: Input, files?: PluginFiles) {
   if (preset || taskQueue || tasks.length || schema.tasks.some(task => task.defaultCheck) || projectOptions) {
     planRun(await loadProject(projectPath), { projectPath, controller, resource, preset, taskQueue, tasks: tasks.length ? tasks : undefined, options: projectOptions })
   }
-  return { ...policy, projectPath, controller, resource, preset, tasks, taskQueue: taskQueue && JSON.stringify(taskQueue), projectOptions, agentPython, agentNodeRoot, nativePython, nativeLibraries, address: optionalText(input.address) || undefined,
-    adbPath: optionalText(input.adbPath) || undefined, windowHandle: input.windowHandle ? Number(input.windowHandle) : undefined }
+  return { ...policy, projectPath, controller, resource, preset, tasks, taskQueue: taskQueue && JSON.stringify(taskQueue), projectOptions, agentPython, agentNodeRoot, nativePython, nativeLibraries }
 }
 
 export function maaRunInput(config: Input, plannedTasks?: unknown): MaaRunInput {
@@ -77,11 +73,10 @@ export function maaRunInput(config: Input, plannedTasks?: unknown): MaaRunInput 
   return {
     projectPath: optionalText(config.projectPath), controller: optionalText(config.controller) || undefined,
     resource: optionalText(config.resource) || undefined, preset: optionalText(config.preset) || undefined, tasks: tasks.length ? tasks : undefined, taskQueue,
-    adbPath: optionalText(config.adbPath) || undefined, address: optionalText(config.address) || undefined,
-    adbServerPort: typeof config.adbServerPort === 'number' ? config.adbServerPort : undefined, agentPython: optionalText(config.agentPython) || undefined,
+    agentPython: optionalText(config.agentPython) || undefined,
     agentNodeRoot: optionalText(config.agentNodeRoot) || undefined,
     nativePython: optionalText(config.nativePython) || undefined, nativeLibraries: optionalText(config.nativeLibraries) || undefined,
-    windowHandle: config.windowHandle as number, options: config.projectOptions as MaaRunInput['options'],
+    options: config.projectOptions as MaaRunInput['options'],
     ...(({ periodTasks: _period, ...rest }) => rest)(readMaaPolicy(config)),
   }
 }
