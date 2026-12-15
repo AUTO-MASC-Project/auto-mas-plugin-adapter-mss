@@ -104,6 +104,7 @@ const tribulationSection = '悬赏试炼'
 export function createMss(files: PluginFiles): AdapterSpec {
   return {
     id: 'mss', title: '星塔旅人 · MaaStellaSora', group: '游戏专项', supports: windowsOnly,
+    isolation: { mode: 'copy' },
     description: '接管已打开的 Windows 游戏窗口。选中的活动任务排在悬赏试炼之前，爬塔排在队尾。',
     ...maaFlavorRuntime(files, 'mss', mssInput, [
       { key: 'tribulationStage', label: '悬赏试炼关卡覆盖（可选）', kind: 'select',
