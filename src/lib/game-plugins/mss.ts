@@ -4,6 +4,7 @@ import { planRun, type MaaRunInput } from '../../shared/maa/project.ts'
 import type { Input } from '@auto-mas/plugin-sdk/server/ui'
 import { maaFlavorAccountSections, maaFlavorRuntime, matchesSelection, taskForEntry, type MaaProject } from '../../shared/game-plugins/maafw-flavor.ts'
 import { optionalText, windowsOnly } from '../../shared/game-plugins/native.ts'
+import { maaOptionSource, maaOptionSources, maaTribulationStages } from '../../shared/maa/form-options.ts'
 
 const bounty = '战斗_入口'
 const activity = '活动快速战斗_入口'
@@ -109,7 +110,7 @@ export function createMss(files: PluginFiles): AdapterSpec {
     description: '接管已打开的 Windows 游戏窗口。选中的活动任务排在悬赏试炼之前，爬塔排在队尾。',
     ...maaFlavorRuntime(files, 'mss', mssInput, [
       { key: 'tribulationStage', label: '悬赏试炼关卡覆盖（可选）', kind: 'select',
-        source: 'mss.account.tribulation-stages', sourceBy: 'scriptId', sourceInputs: ['controller', 'resource'], section: tribulationSection,
+        source: 'mss.tribulation-stages', sourceBy: 'scriptId', sourceInputs: ['controller', 'resource'], section: tribulationSection,
         hint: '使用计划模式时，当天槽位里的关卡优先于此项。' },
       { key: 'planMode', label: '悬赏试炼计划模式', kind: 'select', default: 'Fixed', section: tribulationSection, options: [
         { label: '固定（使用上面的关卡）', value: 'Fixed' }, { label: '每天相同（ALL）', value: 'ALL' },
@@ -118,7 +119,15 @@ export function createMss(files: PluginFiles): AdapterSpec {
       { key: 'planSlots', label: '悬赏试炼计划槽位', kind: 'textarea', section: tribulationSection, hint: '每行“槽位=关卡|难度|次数|是否跳过难度|是否消耗全部干劲”，如 Monday=第一关|3|2|否|否。槽位为 ALL、Monday 至 Sunday 或 Day1 至 Day31，北京时间 4 点换日。' },
     ]),
     accountSections: [...maaFlavorAccountSections, { title: tribulationSection, description: '本账号的悬赏试炼关卡和按日计划。' }],
+    optionSources: {
+      ...maaOptionSources('mss'),
+      'mss.tribulation-stages': maaOptionSource(maaTribulationStages, { localFormat: true }),
+    },
     exceptions: [{
+      kind: 'option.local-format', summary: '悬赏试炼关卡列表读取 MSS 项目里名为「悬赏试炼关卡」的选项',
+      reason: '依赖 MSS 项目专有的「悬赏试炼关卡」选项名',
+      scope: ['mss.tribulation-stages'],
+    }, {
       kind: 'ui.editor', summary: '任务实例队列由插件自带的编辑器编辑',
       reason: '同一任务可以重复添加，每一项各有运行星期和 ProjectInterface 选项，宿主的声明式字段表达不了这种嵌套列表。',
       scope: ['taskQueue'],
