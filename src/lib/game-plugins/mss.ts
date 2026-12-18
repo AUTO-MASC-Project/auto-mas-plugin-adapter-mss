@@ -80,7 +80,7 @@ export function createMss(files: PluginFiles): AdapterSpec {
   return {
     id: 'mss', title: '星塔旅人 · MaaStellaSora', group: '游戏专项', supports: windowsOnly,
     isolation: { mode: 'copy' },
-    links: [{ label: '预览项目', href: '/plugins?plugin=maafw-projects' }],
+    links: [{ label: '脚本程序', href: '/installations' }],
     description: '接管已打开的 Windows 游戏窗口。选中的活动任务排在悬赏试炼之前，爬塔排在队尾。',
     gameClock: serverClock('国服', 8, 4),
     ...maaFlavorRuntime(files, 'mss', mssInput, [
