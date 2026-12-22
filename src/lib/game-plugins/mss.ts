@@ -96,7 +96,7 @@ export function createMss(files: PluginFiles): AdapterSpec {
       { key: 'tribulationConsumeAll', label: '消耗所有干劲', kind: 'select', default: '', options: inherit, plannable: true, section: tribulationSection,
         hint: `对应 MSS 项目的「${tribulationOptions.consume}」。` },
     ]),
-    accountSections: [...maaFlavorAccountSections, { title: tribulationSection, description: '本账号的悬赏试炼关卡、难度和次数。要按天换用不同的设置，请在计划表中设置。' }],
+    accountSections: [...maaFlavorAccountSections, { title: tribulationSection, level: 2, description: '本账号的悬赏试炼关卡、难度和次数。要按天换用不同的设置，请在计划表中设置。' }],
     optionSources: {
       ...maaOptionSources('mss'),
       'mss.tribulation-stages': maaOptionSource(maaTribulationStages, { localFormat: true }),

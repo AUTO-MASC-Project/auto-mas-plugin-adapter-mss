@@ -34,8 +34,8 @@ const scriptLayout: Record<string, string> = {
   agentPython: environmentSection, agentNodeRoot: environmentSection, nativePython: environmentSection, nativeLibraries: environmentSection,
 }
 export const maaFlavorScriptSections: FormSection[] = [
-  { title: projectSection, description: '要运行的 ProjectInterface 项目、预设和任务。' },
-  { title: policySection, description: '单任务超时和按日、周、月只跑一次的任务。', collapsed: true },
+  { title: projectSection, level: 3, description: '要运行的 ProjectInterface 项目、预设和任务。' },
+  { title: policySection, level: 3, description: '单任务超时和按日、周、月只跑一次的任务。', collapsed: true },
   { title: controlSection, description: '强制指定截图与输入方式，留空沿用设备或项目设置。', collapsed: true },
   { title: environmentSection, description: 'Agent 与原生运行器使用的解释器和库，通常留空。', collapsed: true },
 ]
