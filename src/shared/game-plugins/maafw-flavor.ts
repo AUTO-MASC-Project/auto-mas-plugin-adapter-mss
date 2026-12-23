@@ -75,7 +75,7 @@ export function maaFlavorRuntime(files: PluginFiles, id: string, decorate: Decor
     ...maaRunHooks, observeLog: () => maaObserver(),
     installation: { kinds: ['maafw-project'], required: true },
     // MSS only drives a Win32 window (mssInput rejects other controllers), so a launched game always shows its window first.
-    targets: { supports: [{ kind: 'emulator' }, { kind: 'pc' }, { kind: 'other' }], window: () => true },
+    targets: { supports: [{ kind: 'emulator' }, { kind: 'pc' }, { kind: 'other' }], desktopSession: true, window: () => true },
     fromLegacy: (legacy, scope) => ({ ...maaFromLegacy(legacy, scope), ...scope === 'account' && legacyAccount?.(legacy.config) }),
     plans: { fromLegacy: maaPlanFromLegacy },
     prepareAccount: (script, input) => sealMaaAccount(files, script, input),
